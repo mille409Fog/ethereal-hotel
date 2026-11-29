@@ -42,9 +42,27 @@ export interface IStatsCandidate {
   protocol: string | null;
 }
 
+/** One field of a stats record, its value written as the page prints it. */
+export interface IRawField {
+  name: string;
+  value: string;
+}
+
+/** One `getStats()` record, every field in the order the browser gave them. */
+export interface IRawReport {
+  type: string;
+  fields: readonly IRawField[];
+}
+
 export interface ISelectedPair {
   local: IStatsCandidate;
   remote: IStatsCandidate;
+  /**
+   * The pair, its local candidate and its remote one, exactly as reported, so
+   * the page can show the browser's own words beneath the state it drew from
+   * them (SWITCHBOARD.md §Four states). Nothing is picked out or renamed here.
+   */
+  raw: readonly IRawReport[];
 }
 
 const CANDIDATE_TYPES: readonly string[] = ['host', 'srflx', 'prflx', 'relay'];
@@ -111,6 +129,27 @@ function findSelectedPair(
   );
 }
 
+/**
+ * A value as the page prints it. Strings keep their quotes, because the empty
+ * string Chrome reports as an mDNS candidate's `address` is a fact worth
+ * seeing and would otherwise print as nothing at all.
+ */
+function rawValue(value: unknown): string {
+  return typeof value === 'number' || typeof value === 'boolean'
+    ? String(value)
+    : (JSON.stringify(value) ?? String(value));
+}
+
+/** A record's fields in the browser's order; one it left `undefined` is one it did not report. */
+export function rawReport(record: StatsRecord): IRawReport {
+  return {
+    type: text(record, 'type') ?? 'unknown',
+    fields: Object.entries(record)
+      .filter(([, value]) => value !== undefined)
+      .map(([name, value]) => ({ name, value: rawValue(value) })),
+  };
+}
+
 /** The selected pair out of a stats report, or `null` if the browser named none. */
 export function readSelectedPair(report: RTCStatsReport): ISelectedPair | null {
   const records: StatsRecord[] = [];
@@ -124,9 +163,16 @@ export function readSelectedPair(report: RTCStatsReport): ISelectedPair | null {
   if (pair === undefined) {
     return null;
   }
-  const local = candidateFrom(byId.get(text(pair, 'localCandidateId')));
-  const remote = candidateFrom(byId.get(text(pair, 'remoteCandidateId')));
-  return local && remote ? { local, remote } : null;
+  const localRecord = byId.get(text(pair, 'localCandidateId'));
+  const remoteRecord = byId.get(text(pair, 'remoteCandidateId'));
+  if (localRecord === undefined || remoteRecord === undefined) {
+    return null;
+  }
+  const local = candidateFrom(localRecord);
+  const remote = candidateFrom(remoteRecord);
+  return local && remote
+    ? { local, remote, raw: [pair, localRecord, remoteRecord].map(rawReport) }
+    : null;
 }
 
 /** What the connection reports, turned into three calls. */

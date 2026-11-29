@@ -7,12 +7,13 @@ named for that: a hotel switchboard connects two parties and does not stay on th
 
 This is the whole plan: what the piece is, the decisions already taken and why, and the phases,
 each with a Definition of Done so that one instance can build a phase and another can verify it.
-Six items have landed: the `Pairing` table with `services/switchboard.py`;
+Seven items have landed: the `Pairing` table with `services/switchboard.py`;
 `routers/switchboard.py`; the introduction itself, `src/app/switchboard/` with `peer/` and
 `signal/`, which pairs two tabs over host candidates; `qr/qr.ts`, the encoder, drawing the link
 on the `waiting` screen; `no-route` split from `refused` by who said no (the `Stage` type's
 comment in `switchboard.ts`); and `ICE_SERVERS` in `switchboard-calibration.ts`, naming
-Cloudflare's STUN server, with its disclosure in `docs/analytics.md` §What a third party learns. Their headers record what was decided while building them (per-side
+Cloudflare's STUN server, with its disclosure in `docs/analytics.md` §What a third party learns;
+and the selected pair's raw stats, printed under the state line. Their headers record what was decided while building them (per-side
 tokens, the cursor, why `record_open` is never charged, why the rate limit is per instance, why a
 `409` on a poll or a candidate means the other device opened first and is waited out rather than
 reported, why candidates are held until the server will take them, why the encoder stops at
@@ -190,11 +191,13 @@ e2e/switchboard.spec.ts       two contexts, one pairing, `direct`
 
 ### Phase 0 — two devices
 
-The state, the seam, the STUN server and its disclosure have landed. `traversed` needed no step of
-its own: `STAGE_BY_CANDIDATE` already maps `srflx` and `prflx` to it, and the component spec reads
-it from fake stats. A real one needs the field measurement below.
-
-1. The selected pair's raw stats printed under the state line.
+Every step has landed: the state, the seam, the STUN server and its disclosure, and the selected
+pair's raw stats under the state line (`rawReport` in `peer.ts`, every field in the browser's
+order, strings quoted so Chrome's empty mDNS `address` shows). `traversed` needed no step of its
+own: `STAGE_BY_CANDIDATE` already maps `srflx` and `prflx` to it, and the component spec reads it
+from fake stats. A real one needs the field measurement below, which only the owner can take:
+open the raw stats on both screens and copy the `local-candidate`'s `candidateType` into the
+record.
 
 **DoD.** A phone on mobile data pairs with the laptop on Wi-Fi and shows `traversed`, or shows
 `no-route` with the correct reason. Both outcomes are recorded in this file, with the carrier

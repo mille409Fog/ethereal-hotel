@@ -9,6 +9,26 @@
 
     <p class="switchboard-state" role="status">{{ stageLine() }}</p>
 
+    <!-- Outside the status region: a screen reader hears the state, not fifty fields. -->
+    @if (rawStats().length > 0) {
+      <details class="switchboard-stats">
+        <summary class="switchboard-stats-summary">
+          What <code>getStats()</code> reported for the pair the browsers chose
+        </summary>
+        @for (report of rawStats(); track $index) {
+          <p class="switchboard-stats-type">{{ report.type }}</p>
+          <dl class="switchboard-stats-report">
+            @for (field of report.fields; track field.name) {
+              <div class="switchboard-stats-field">
+                <dt>{{ field.name }}</dt>
+                <dd>{{ field.value }}</dd>
+              </div>
+            }
+          </dl>
+        }
+      </details>
+    }
+
     @if (stage() === 'idle') {
       <div class="switchboard-start">
         <button type="button" class="switchboard-button" (click)="offer()">Get a code</button>

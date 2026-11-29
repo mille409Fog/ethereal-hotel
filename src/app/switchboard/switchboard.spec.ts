@@ -364,6 +364,19 @@ describe('Switchboard', () => {
       expect(text()).toContain('You are now talking directly; the server has stopped relaying.');
       expect(text()).toContain('host a1b2.local:50000 here and host 192.168.1.20:50001 there');
       expect(host.querySelector('.switchboard-count strong')?.textContent).toBe('2100');
+
+      // The evidence for the state, printed under it in the browser's own words.
+      const stats = host.querySelector('.switchboard-state + .switchboard-stats');
+      expect(stats?.tagName).toBe('DETAILS');
+      expect(
+        [...(stats?.querySelectorAll('.switchboard-stats-type') ?? [])].map((p) => p.textContent)
+      ).toEqual(['candidate-pair', 'local-candidate', 'remote-candidate']);
+      const fields = [...(stats?.querySelectorAll('.switchboard-stats-field') ?? [])].map(
+        (row) => `${row.querySelector('dt')?.textContent} ${row.querySelector('dd')?.textContent}`
+      );
+      expect(fields).toContain('candidateType "host"');
+      expect(fields).toContain('localCandidateId "L1"');
+      expect(host.querySelector('[role="status"] .switchboard-stats')).toBeNull();
       expect(host.querySelector('.switchboard-count')?.textContent).toContain('will relay no more');
 
       // The count stays stopped: no read and no candidate after the channel opened.
@@ -537,6 +550,7 @@ describe('Switchboard', () => {
       await settle();
       expect(state()).toContain('has not reported which pair');
       expect(text()).toContain('You are now talking directly');
+      expect(host.querySelector('.switchboard-stats')).toBeNull();
     });
 
     it('does not call a type it has no state for `direct`', async () => {
@@ -546,6 +560,11 @@ describe('Switchboard', () => {
       connection().receiveChannel().open();
       await settle();
       expect(state()).toContain('has not reported which pair');
+      // The browser did report a pair, just not one with a state; its words are still shown.
+      expect(host.querySelector('.switchboard-stats')?.textContent).toContain('"relay"');
+      component.reset();
+      await settle();
+      expect(host.querySelector('.switchboard-stats')).toBeNull();
     });
 
     it('still settles when the server did not record the open', async () => {

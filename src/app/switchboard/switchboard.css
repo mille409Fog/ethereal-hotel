@@ -43,6 +43,58 @@
   border-radius: 4px;
 }
 
+/* The browser's own words, set as data: monospace, one field a row, and
+   closed until asked for, so the state line stays the first thing read. */
+.switchboard-stats {
+  margin: -0.75rem 0 1.5rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.switchboard-stats-summary {
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.switchboard-stats-summary:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
+
+.switchboard-stats-summary code,
+.switchboard-stats-type,
+.switchboard-stats-report {
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+.switchboard-stats-type {
+  color: var(--color-text);
+  margin: 1rem 0 0.25rem;
+}
+
+.switchboard-stats-report {
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 1px solid var(--color-border);
+}
+
+.switchboard-stats-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  line-height: 1.5;
+}
+
+.switchboard-stats-field dt {
+  color: var(--color-text-muted);
+}
+
+.switchboard-stats-field dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
 .switchboard-start {
   display: flex;
   flex-direction: column;

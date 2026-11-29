@@ -1,4 +1,4 @@
-import { describeCandidate, IPeerHandlers, Peer, readSelectedPair } from './peer';
+import { describeCandidate, IPeerHandlers, Peer, rawReport, readSelectedPair } from './peer';
 import { FakePeerConnection, selectedPairStats } from './peer-connection.testing';
 
 function report(records: Array<Record<string, unknown>>): RTCStatsReport {
@@ -43,12 +43,58 @@ describe('describeCandidate', () => {
   });
 });
 
+describe('rawReport', () => {
+  it("prints every field in the browser's order, quoting strings so an empty one shows", () => {
+    expect(
+      rawReport({
+        id: 'L1',
+        type: 'local-candidate',
+        address: '',
+        port: 57226,
+        isRemote: false,
+        nominated: undefined,
+        url: null,
+        extra: { a: 1 },
+      })
+    ).toEqual({
+      type: 'local-candidate',
+      fields: [
+        { name: 'id', value: '"L1"' },
+        { name: 'type', value: '"local-candidate"' },
+        { name: 'address', value: '""' },
+        { name: 'port', value: '57226' },
+        { name: 'isRemote', value: 'false' },
+        { name: 'url', value: 'null' },
+        { name: 'extra', value: '{"a":1}' },
+      ],
+    });
+  });
+
+  it('names a record with no type as unknown, and prints what JSON cannot', () => {
+    expect(rawReport({ when: Symbol.for('x') })).toEqual({
+      type: 'unknown',
+      fields: [{ name: 'when', value: 'Symbol(x)' }],
+    });
+  });
+});
+
 describe('readSelectedPair', () => {
   it("follows the transport's selected pair to its local and remote candidates", () => {
-    expect(readSelectedPair(report(selectedPairStats('host', 'srflx')))).toEqual({
+    const records = selectedPairStats('host', 'srflx');
+    expect(readSelectedPair(report(records))).toEqual({
       local: { candidateType: 'host', address: 'a1b2.local', port: 50000, protocol: 'udp' },
       remote: { candidateType: 'srflx', address: '192.168.1.20', port: 50001, protocol: 'udp' },
+      raw: [records[1], records[2], records[3]].map(rawReport),
     });
+  });
+
+  it('keeps the raw reports of the pair and its two ends, and of nothing else', () => {
+    const raw = readSelectedPair(report(selectedPairStats('host')))?.raw;
+    expect(raw?.map((r) => r.type)).toEqual([
+      'candidate-pair',
+      'local-candidate',
+      'remote-candidate',
+    ]);
   });
 
   it("falls back to the pair's own selected flag, and to the old `ip` name", () => {
@@ -70,7 +116,7 @@ describe('readSelectedPair', () => {
       { id: 'L', type: 'local-candidate', candidateType: 'srflx', ip: '203.0.113.9' },
       { id: 'R', type: 'remote-candidate', candidateType: 'host' },
     ];
-    expect(readSelectedPair(report(records))).toEqual({
+    expect(readSelectedPair(report(records))).toMatchObject({
       local: { candidateType: 'srflx', address: '203.0.113.9', port: null, protocol: null },
       remote: { candidateType: 'host', address: null, port: null, protocol: null },
     });
@@ -80,6 +126,12 @@ describe('readSelectedPair', () => {
     expect(readSelectedPair(report([{ id: 'T', type: 'transport' }]))).toBeNull();
     const missingRemote = selectedPairStats('host').filter((record) => record['id'] !== 'R1');
     expect(readSelectedPair(report(missingRemote))).toBeNull();
+    const missingLocal = selectedPairStats('host').filter((record) => record['id'] !== 'L1');
+    expect(readSelectedPair(report(missingLocal))).toBeNull();
+    const untyped = selectedPairStats('host').map((record) =>
+      record['id'] === 'R1' ? { id: 'R1', type: 'remote-candidate' } : record
+    );
+    expect(readSelectedPair(report(untyped))).toBeNull();
     expect(readSelectedPair(new Map([['x', 7]]) as unknown as RTCStatsReport)).toBeNull();
   });
 });

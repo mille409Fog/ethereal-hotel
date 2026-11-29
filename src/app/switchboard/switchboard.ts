@@ -8,7 +8,7 @@ import {
   Signal,
 } from '@angular/core';
 import { HomeLink } from '../home-link/home-link';
-import { describeCandidate, ISelectedPair, IStatsCandidate, Peer } from './peer/peer';
+import { describeCandidate, IRawReport, ISelectedPair, IStatsCandidate, Peer } from './peer/peer';
 import { encodeQr, qrPath } from './qr/qr';
 import { CLOSED, IPoll, IRead, ISignal, SignalError, startPoll } from './signal/signal';
 import { OPEN_GRACE_MS, POLL_INTERVAL_MS } from './switchboard-calibration';
@@ -156,6 +156,13 @@ export class Switchboard {
   public readonly expiresIn = signal<number | null>(null);
   public readonly relayedBytes = signal<number | null>(null);
   public readonly log = signal<readonly ILogLine[]>([]);
+  /**
+   * The selected pair's stats as the browser wrote them, printed under the
+   * state line. The pair type is the one fact on this page a visitor cannot
+   * easily check from a terminal, so the evidence for it is on the page.
+   * Empty until a pair is reported, and when none is.
+   */
+  public readonly rawStats = signal<readonly IRawReport[]>([]);
   /** Why the attempt stopped; read only in the `no-route` and `refused` stages. */
   public readonly reason = signal('');
   public readonly codeInput = signal('');
@@ -295,6 +302,7 @@ export class Switchboard {
     this.expiresIn.set(null);
     this.relayedBytes.set(null);
     this.log.set([]);
+    this.rawStats.set([]);
     this.reason.set('');
   }
 
@@ -426,6 +434,7 @@ export class Switchboard {
     this.note(
       `The browsers chose ${describeEnd(pair.local)} here and ${describeEnd(pair.remote)} there.`
     );
+    this.rawStats.set(pair.raw);
     this.stage.set(STAGE_BY_CANDIDATE[pair.local.candidateType] ?? 'unreported');
   }
 
