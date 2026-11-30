@@ -84,7 +84,12 @@
       "PowerShell(npx prettier --check SWITCHBOARD.md)",
       "PowerShell(npx prettier --check CLAUDE.md SWITCHBOARD.md)",
       "PowerShell(npx prettier --check docs/analytics.md SWITCHBOARD.md 2>&1)",
-      "PowerShell(npx eslint src/app/switchboard --max-warnings 0)"
+      "PowerShell(npx eslint src/app/switchboard --max-warnings 0)",
+      "PowerShell(\\(Get-Command cloudflared -ErrorAction SilentlyContinue\\).Source; Get-Content start-dev.bat; Get-Content src/environments/environment.ts)",
+      "PowerShell(Get-Content backend/run.bat; try { \\(Invoke-WebRequest http://localhost:8000/api/health -TimeoutSec 3 -ErrorAction Stop\\).StatusCode } catch { \"backend not running\" })",
+      "PowerShell(winget install --id Cloudflare.cloudflared -e --accept-source-agreements --accept-package-agreements 2>&1)",
+      "PowerShell(node \"C:\\\\Users\\\\JACOBM~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\b0672e04e8779a9c\\\\4033279c-7ea9-4085-82f9-1fc24ca37527\\\\scratchpad\\\\field-server.mjs\" \"c:\\\\Users\\\\Jacob Miller\\\\forest\\\\ethereal-hotel\\\\dist\\\\ethereal-hotel\\\\browser\" 4180)",
+      "PowerShell($p = \"$env:ProgramFiles \\(x86\\)\\\\cloudflared\\\\cloudflared.exe\"; if \\(-not \\(Test-Path $p\\)\\) { $p = \"$env:ProgramFiles\\\\cloudflared\\\\cloudflared.exe\" }; & $p tunnel --no-autoupdate --url http://localhost:4180)"
     ]
   }
 }
