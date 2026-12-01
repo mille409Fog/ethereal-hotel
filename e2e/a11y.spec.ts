@@ -206,8 +206,11 @@ test.describe('accessibility', () => {
       await page.emulateMedia({ reducedMotion: state === 'still' ? 'reduce' : 'no-preference' });
       await page.goto('/watershed');
 
+      // `simulating` is set at once; `still` only after the stored land's fetch,
+      // decode and first frame — every shader compiled on SwiftShader — so it
+      // gets the still frame's budget from `watershed.spec.ts`, not the default.
       const canvas = page.locator('app-watershed canvas');
-      await expect(canvas).toHaveAttribute('data-land', state);
+      await expect(canvas).toHaveAttribute('data-land', state, { timeout: 30_000 });
       if (state === 'simulating') {
         await expect(page.locator('app-watershed .readout')).toBeVisible({ timeout: 60_000 });
         await expect(page.getByRole('button', { name: 'New land' })).toBeVisible();
