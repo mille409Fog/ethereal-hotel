@@ -93,7 +93,9 @@
       "PowerShell(gh run list --branch development-alpha --limit 8)",
       "PowerShell(npx playwright test e2e/a11y.spec.ts -g \"watershed\" 2>&1)",
       "PowerShell(npx prettier --check e2e/a11y.spec.ts)",
-      "PowerShell(npx eslint --max-warnings 0 e2e/a11y.spec.ts)"
+      "PowerShell(npx eslint --max-warnings 0 e2e/a11y.spec.ts)",
+      "PowerShell(\\(Get-Item FIRMAMENT.md\\).Length)",
+      "PowerShell(npx prettier --write CLAUDE.md FIRMAMENT.md)"
     ]
   }
 }
