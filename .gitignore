@@ -68,6 +68,12 @@ __screenshots__/
 # in CI it is carried between attempts by actions/cache (triage/docs/decisions/0008).
 /triage/state
 
+# The pinned HYG CSV that `npm run build:firmament-catalogue` downloads: 34MB of
+# source, kept between runs so a rebuild does not fetch it again. The SQLite it
+# builds is committed; the CSV is not, because its SHA-256 in the build script
+# is what pins it.
+/.cache
+
 # System files
 .DS_Store
 Thumbs.db
