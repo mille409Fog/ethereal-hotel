@@ -3,7 +3,9 @@
 A third visual piece, after `/murmuration` and `/watershed`, and the first whose picture comes out
 of a database. This is the whole plan: what the piece is, the decisions already taken and why, and
 the phases still to do, each with a Definition of Done so that one instance can build a phase and
-another can verify it. Nothing has landed yet.
+another can verify it. The catalogue has landed: `backend/data/firmament.sqlite`, built by
+`scripts/build-firmament-catalogue.py`, whose header carries the schema's reasoning and the query
+plans. Nothing that reads it has landed yet.
 
 **Phases are deleted as they land and the rest renumbered from 0**, as `ROADMAP.md` does. The
 reasoning that survives a finished phase moves into the header of the file it describes. So a
@@ -77,6 +79,18 @@ measurement.
   bundle, rightly, because it is how the hotel's local database stays out of the deployment. A
   catalogue named `.db` would build, pass every local test, and be missing in production without a
   sound. Do not "fix" this by narrowing the exclude.
+- **The cut is apparent magnitude 6.5.** Measured on HYG v4.1, without the Sun:
+
+  | Limit | Stars  | File    | No B−V | No distance | Within 20 pc |
+  | ----- | ------ | ------- | ------ | ----------- | ------------ |
+  | 6.5   | 8,920  | 1.8 MB  | 40     | 206         | 266          |
+  | 7.5   | 25,791 | 5.1 MB  | 83     | 851         | 348          |
+  | 8.5   | 61,816 | 12.1 MB | 152    | 3,096       | 460          |
+
+  6.5 is the only one under the ~3 MB ceiling, and that settles it. It is also the right number
+  on its own terms: the naked-eye limit under a dark sky, so the plate is the sky a person can see.
+  It is also the "nine thousand points" that the Canvas 2D decision was taken for. To reopen it,
+  move the ceiling first.
 - **Visitors compose queries; they never write them.** The controls produce a `StarQuery`, a
   Pydantic model of whitelisted fields (magnitude range, distance range, spectral classes,
   constellations, a grouping, an ordering, a limit). A service turns it into a SQLAlchemy Core
@@ -117,34 +131,7 @@ measurement.
 
 ## Phases
 
-### 0 — The catalogue
-
-Build the data, and practise the part of SQL that comes before `SELECT`.
-
-- `scripts/build-firmament-catalogue.py` (run via `npm run build:firmament-catalogue`) downloads
-  the pinned HYG CSV, checks its SHA-256, and writes `backend/data/firmament.sqlite`.
-- Schema, written as DDL by hand, not by the ORM: `star` (id, hip, proper name, ra, dec, galactic
-  l and b, distance in parsecs or NULL, apparent and absolute magnitude, B−V or NULL, spectral
-  type, spectral class as one letter, constellation code), and `constellation` (code, IAU name,
-  genitive). `CHECK` constraints on ranges, a `FOREIGN KEY` from star to constellation, and indexes
-  chosen from the queries in the later phases rather than guessed.
-- The cut: the brightest stars only, at a limiting magnitude chosen so the file stays under ~3 MB.
-  Measure the counts at 6.5, 7.5 and 8.5, write them here, pick one, and say why.
-- Parsecs from parallax are only trustworthy for a nearby star. The HYG sentinel for "no good
-  distance" becomes `NULL`, not a huge number, so `AVG(distance)` cannot be poisoned by it. A test
-  asserts that no distance is above the sentinel's threshold.
-- `npm run check:firmament-catalogue` fails when the committed file differs from what the script
-  would build from the pinned CSV (compare a digest of the rows in id order, not the bytes;
-  SQLite pages are not deterministic across versions).
-
-**Query practice:** `CREATE TABLE`, constraints, `CREATE INDEX`, and `EXPLAIN QUERY PLAN` on each
-index to prove it is used.
-
-**DoD:** the file builds from a clean checkout. The check passes, and fails after one magnitude is
-edited by hand. `docs/firmament-credits.md` names HYG, its version, its licence and the
-share-alike. `EXPLAIN QUERY PLAN` output for each index is quoted in the build script's header.
-
-### 1 — The plate
+### 0 — The plate
 
 One query, one picture. No controls yet.
 
@@ -164,7 +151,7 @@ a picture.
 A unit test checks that the projection maps the galactic centre to the middle of the plate and
 both galactic poles to its top and bottom edges. The blackbody colour test passes. axe is clean.
 
-### 2 — The composer
+### 1 — The composer
 
 The visitor changes the question.
 
@@ -187,7 +174,7 @@ The visitor changes the question.
 pass. A `StarQuery` with an unknown field is a 422 on the field that caused it, rendered next to
 that control, as `/booking` does. The ceiling message names its limit.
 
-### 3 — The diagram
+### 2 — The diagram
 
 A second plane: the same rows by colour and true brightness.
 
@@ -207,7 +194,7 @@ between filtering rows (`WHERE`) and filtering groups (`HAVING`).
 printed SQL contains the absolute-magnitude range that did it. The binned counts sum to the plate's
 row count, and a test holds them to it.
 
-### 4 — The constellations
+### 3 — The constellations
 
 Membership as data, and the first window function.
 
@@ -225,7 +212,7 @@ window's result (which `WHERE` cannot do directly, and that is the lesson).
 **DoD:** labels move to a different star when a filter removes the brightest one, and a test pins
 one such case (Orion without its B stars). The ranked list's counts sum to the plate's.
 
-### 5 — The neighbourhood
+### 4 — The neighbourhood
 
 The one recursive query, and the piece's last image.
 
@@ -236,7 +223,14 @@ The one recursive query, and the piece's last image.
   hop as a line in the order the query found it. These lines are measurements, which is the
   difference from a stick figure.
 - The self-join that finds neighbours has to use an index on a bounding box first, then the exact
-  distance. `EXPLAIN QUERY PLAN` decides, quoted in the service header.
+  distance. `EXPLAIN QUERY PLAN` decides, quoted in the service header. The catalogue already has
+  `star_x` for that join, and its build fails if the planner stops using it.
+- **The cut thins this map, and the phase has to answer for it.** HYG has 1,900 stars within
+  20 pc. Only 266 of them are bright enough to pass the magnitude cut, because most of the Sun's
+  neighbours are red dwarfs too faint to see. Drawn as it stands, the map shows the naked-eye
+  neighbourhood and has to say so. The alternative widens the build's cut to
+  `mag <= 6.5 OR distance <= 20`, which costs about 1,600 rows. That choice belongs to this phase,
+  with the stepping-stone results at both cuts as the measurement.
 
 **Query practice:** `WITH RECURSIVE`, cycle prevention, self-joins, and reading a query plan to make
 a join tractable.
@@ -245,7 +239,7 @@ a join tractable.
 over the same rows. The recursive query finishes inside the ceiling for every _d_ the control
 offers.
 
-### 6 — Wired in
+### 5 — Wired in
 
 - A card in `projects.data.ts`, a frame in `public/projects/` via `npm run frames:capture`, a
   rewrite in `vercel.json`, and the route in `scripts/emit-route-meta.mjs`, so a shared link gets
