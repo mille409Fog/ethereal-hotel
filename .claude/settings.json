@@ -95,7 +95,21 @@
       "PowerShell(npx prettier --check e2e/a11y.spec.ts)",
       "PowerShell(npx eslint --max-warnings 0 e2e/a11y.spec.ts)",
       "PowerShell(\\(Get-Item FIRMAMENT.md\\).Length)",
-      "PowerShell(npx prettier --write CLAUDE.md FIRMAMENT.md)"
+      "PowerShell(npx prettier --write CLAUDE.md FIRMAMENT.md)",
+      "Bash(curl -sS \"https://api.github.com/repos/astronexus/HYG-Database/commits?path=hyg/CURRENT/hygdata_v41.csv&per_page=3\")",
+      "Bash(curl -sS https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/LICENSE)",
+      "Bash(curl -sSfL -o hygdata_v41.csv https://raw.githubusercontent.com/astronexus/HYG-Database/3bf37f4b2d5460e1278286320d1d62fab9b493c1/hyg/CURRENT/hygdata_v41.csv)",
+      "Bash(curl -sS https://raw.githubusercontent.com/astronexus/HYG-Database/3bf37f4b2d5460e1278286320d1d62fab9b493c1/hyg/README.md)",
+      "Bash(backend/venv/Scripts/python.exe -I -c \"import sqlite3; d=sqlite3.connect\\('backend/data/firmament.sqlite'\\); d.execute\\(\\\\\"update star set mag=mag+0.01 where proper='Betelgeuse'\\\\\"\\); d.commit\\(\\); print\\(d.total_changes\\)\")",
+      "Bash(node scripts/py-tool.mjs pytest backend/tests/test_firmament_catalogue.py -q)",
+      "Bash(node scripts/py-tool.mjs ruff check scripts/ backend/tests/test_firmament_catalogue.py)",
+      "Bash(node scripts/py-tool.mjs ruff format --check scripts/ backend/)",
+      "Bash(node scripts/py-tool.mjs mypy scripts/build-firmament-catalogue.py)",
+      "Bash(node scripts/py-tool.mjs ruff format scripts/build-firmament-catalogue.py backend/tests/test_firmament_catalogue.py)",
+      "Bash(awk 'NR>=34 && NR<=46 {print NR, length\\($0\\)}' CLAUDE.md)",
+      "Bash(grep -n \"FIRMAMENT.md\\\\`\")",
+      "Bash(awk '{print length\\($0\\)}')",
+      "Bash(git check-attr *)"
     ]
   }
 }
