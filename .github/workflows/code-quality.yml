@@ -282,10 +282,10 @@ jobs:
       # triage/ (the CI-triage agent, triage/docs/) shares this venv and this config
       # rather than carrying a second toolchain, so it rides in this job.
       - name: Run Ruff (lint)
-        run: ruff check backend/ api/ triage/
+        run: ruff check backend/ api/ triage/ scripts/
 
       - name: Run Ruff (format check)
-        run: ruff format --check backend/ api/ triage/
+        run: ruff format --check backend/ api/ triage/ scripts/
 
       # No path argument: `files` in pyproject.toml names both trees, and
       # passing one here would silently override it.
@@ -295,6 +295,22 @@ jobs:
       - name: Run pytest
         run: pytest
         working-directory: backend
+
+      # /firmament's star catalogue is committed, built from a pinned HYG CSV by
+      # scripts/build-firmament-catalogue.py. This rebuilds it and fails if the
+      # rows differ from the committed file's. It runs in both legs of the matrix
+      # on purpose: the digest compares rows rather than pages so that two SQLites
+      # agree, and two Pythons bring two SQLites. The 34MB CSV is cached on the
+      # script, whose SHA-256 pin is what makes a cached copy trustworthy.
+      - name: Cache the pinned HYG CSV
+        uses: actions/cache@v4
+        with:
+          path: .cache/firmament
+          key: hyg-${{ hashFiles('scripts/build-firmament-catalogue.py') }}
+
+      - name: Check the committed star catalogue is current
+        if: ${{ !cancelled() }}
+        run: python scripts/build-firmament-catalogue.py --check
 
       # Its own step, not a second path on the one above: pytest reads one config per
       # invocation, and the two trees each have their own pytest.ini. The billing
