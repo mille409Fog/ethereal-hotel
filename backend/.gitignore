@@ -31,6 +31,10 @@ wheels/
 *.db
 *.sqlite
 *.sqlite3
+# ...except /firmament's star catalogue, which is the opposite of the hotel's
+# database: built once from a pinned source and committed, never seeded at
+# runtime. scripts/build-firmament-catalogue.py writes it; FIRMAMENT.md says why.
+!data/firmament.sqlite
 
 # IDEs
 .vscode/
