@@ -109,7 +109,8 @@
       "Bash(awk 'NR>=34 && NR<=46 {print NR, length\\($0\\)}' CLAUDE.md)",
       "Bash(grep -n \"FIRMAMENT.md\\\\`\")",
       "Bash(awk '{print length\\($0\\)}')",
-      "Bash(git check-attr *)"
+      "Bash(git check-attr *)",
+      "Bash(grep -vE \"^\\\\s*$|Downloading|Collecting|Requirement|Installing|Using cached\")"
     ]
   }
 }
