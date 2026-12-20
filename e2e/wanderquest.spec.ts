@@ -46,9 +46,12 @@ test.describe('wanderquest bonus map', () => {
 test.describe('wanderquest layout', () => {
   /** The distinct top edges of the six tiles, to the pixel: one per row. */
   const rows = async (page: Page): Promise<number[]> => {
-    const tops = await page
-      .locator('.quest-bonus-map rect.quest-bonus-tile')
-      .evaluateAll((tiles) => tiles.map((tile) => Math.round(tile.getBoundingClientRect().top)));
+    const tiles = page.locator('.quest-bonus-map rect.quest-bonus-tile');
+    // `evaluateAll` does not wait, and before the first render it counts none.
+    await expect(tiles).toHaveCount(6);
+    const tops = await tiles.evaluateAll((tiles) =>
+      tiles.map((tile) => Math.round(tile.getBoundingClientRect().top))
+    );
     return [...new Set(tops)];
   };
 
@@ -82,10 +85,17 @@ test.describe('wanderquest layout', () => {
     test(`puts the key directly under the ${quest} map`, async ({ page }) => {
       await page.goto('/wanderquest');
       await page.getByRole('tab', { name: quest }).click();
-      const panel = page.locator('.quest-panel:not([hidden])');
-      const outline = await panel.locator('app-quest-outline').last().boundingBox();
-      const key = await panel.locator('.quest-key').boundingBox();
-      const gap = (key?.y ?? 0) - ((outline?.y ?? 0) + (outline?.height ?? 0));
+      // The app is zoneless, so `[hidden]` moves a tick after the click
+      // resolves. Measured before then, the outline had no box yet and the
+      // gap came out as the key's whole offset from the top of the page.
+      const panel = page.getByRole('tabpanel', { name: quest });
+      const outline = panel.locator('app-quest-outline').last();
+      const keyList = panel.locator('.quest-key');
+      await expect(outline).toBeVisible();
+      await expect(keyList).toBeVisible();
+      const map = await outline.boundingBox();
+      const key = await keyList.boundingBox();
+      const gap = (key?.y ?? 0) - ((map?.y ?? 0) + (map?.height ?? 0));
       expect(gap).toBeGreaterThanOrEqual(0);
       expect(gap).toBeLessThanOrEqual(32);
     });
@@ -94,9 +104,11 @@ test.describe('wanderquest layout', () => {
   test('gives every checklist row 44px at phone width', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/wanderquest');
-    const heights = await page
-      .locator('#quest-panel-states .quest-checklist-item')
-      .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
+    const items = page.locator('#quest-panel-states .quest-checklist-item');
+    await expect(items.first()).toBeVisible();
+    const heights = await items.evaluateAll((rows) =>
+      rows.map((row) => row.getBoundingClientRect().height)
+    );
     expect(heights.length).toBeGreaterThan(50);
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
   });
