@@ -129,6 +129,9 @@ test.describe('the watershed route', () => {
   });
 
   test('New land draws a seed and writes it into the address', async ({ page }) => {
+    // A simulating land, so the same storm as above is raising and compiling
+    // behind the click, on the main thread; CI ran out of the default 30s.
+    test.setTimeout(STORM_TIMEOUT + 20_000);
     await page.goto('/watershed?seed=77');
     const line = page.locator('app-watershed .land-line');
     await expect(line).toHaveText(landLine('simulating', 77));
