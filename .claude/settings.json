@@ -110,7 +110,11 @@
       "Bash(grep -n \"FIRMAMENT.md\\\\`\")",
       "Bash(awk '{print length\\($0\\)}')",
       "Bash(git check-attr *)",
-      "Bash(grep -vE \"^\\\\s*$|Downloading|Collecting|Requirement|Installing|Using cached\")"
+      "Bash(grep -vE \"^\\\\s*$|Downloading|Collecting|Requirement|Installing|Using cached\")",
+      "PowerShell(gh run list --limit 15)",
+      "PowerShell(gh run view 50648426853 --log-failed)",
+      "PowerShell(npx -y npm@10 install --package-lock-only --no-audit --no-fund 2>&1)",
+      "PowerShell($s = \"C:\\\\Users\\\\Jacob Miller\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\750062190169\\\\scratchpad\"; foreach \\($n in 'old','new'\\) { New-Item -ItemType Directory -Force \"$s\\\\$n\" | Out-Null; Copy-Item package.json \"$s\\\\$n\\\\\" }; git show HEAD:package-lock.json | Out-File -Encoding utf8NoBOM \"$s\\\\old\\\\package-lock.json\"; Copy-Item package-lock.json \"$s\\\\new\\\\\"; foreach \\($n in 'old','new'\\) { Push-Location \"$s\\\\$n\"; \"== $n\"; npx -y npm@10 ci --dry-run --ignore-scripts --no-audit --no-fund 2>&1 | Select-Object -First 4; Pop-Location }; npx -y npm@10 -v)"
     ]
   }
 }
