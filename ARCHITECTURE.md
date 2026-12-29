@@ -96,19 +96,20 @@ by `takeUntilDestroyed(DestroyRef)` rather than manual `unsubscribe()`.
 
 ## API endpoints
 
-| Endpoint             | Method | Description                                 | Response        |
-| -------------------- | ------ | ------------------------------------------- | --------------- |
-| `/`                  | GET    | Health check                                | API info        |
-| `/api/health`        | GET    | The same handler, second mount              | API info        |
-| `/api/metrics`       | GET    | Current metrics                             | `Metrics`       |
-| `/api/dashboard`     | GET    | Full dashboard                              | `DashboardData` |
-| `/api/bookings`      | GET    | List bookings (`limit`, `offset`, `status`) | `BookingPage`   |
-| `/api/bookings`      | POST   | Create a booking                            | `BookingOut`    |
-| `/api/bookings/{id}` | DELETE | Delete a booking                            | 204             |
-| `/api/rooms`         | GET    | Every room (reference data)                 | `RoomOut[]`     |
-| `/api/guests`        | GET    | Every guest, id and name only               | `GuestOut[]`    |
-| `/docs`              | GET    | Swagger UI                                  | HTML            |
-| `/redoc`             | GET    | ReDoc UI                                    | HTML            |
+| Endpoint               | Method | Description                                    | Response        |
+| ---------------------- | ------ | ---------------------------------------------- | --------------- |
+| `/`                    | GET    | Health check                                   | API info        |
+| `/api/health`          | GET    | The same handler, second mount                 | API info        |
+| `/api/metrics`         | GET    | Current metrics                                | `Metrics`       |
+| `/api/dashboard`       | GET    | Full dashboard                                 | `DashboardData` |
+| `/api/bookings`        | GET    | List bookings (`limit`, `offset`, `status`)    | `BookingPage`   |
+| `/api/bookings`        | POST   | Create a booking                               | `BookingOut`    |
+| `/api/bookings/{id}`   | DELETE | Delete a booking                               | 204             |
+| `/api/rooms`           | GET    | Every room (reference data)                    | `RoomOut[]`     |
+| `/api/guests`          | GET    | Every guest, id and name only                  | `GuestOut[]`    |
+| `/api/firmament/stars` | GET    | The default sky plate, by column, with its SQL | `StarPlate`     |
+| `/docs`                | GET    | Swagger UI                                     | HTML            |
+| `/redoc`               | GET    | ReDoc UI                                       | HTML            |
 
 | Endpoint | Protocol  | Update Rate                      | Data      |
 | -------- | --------- | -------------------------------- | --------- |
@@ -127,6 +128,11 @@ takes foreign keys, and a form that asks a visitor to guess one cannot be demons
 have no create/update/delete because nothing needs them, and `GuestOut` carries an id and a
 display name and nothing contactable — the list is served unauthenticated to anyone who opens
 the demo.
+
+`/api/firmament/stars` reads a second, read-only database, the star catalogue, through its own
+engine in `db/catalogue.py`; it shares nothing with the hotel's. Its rows come back as parallel
+arrays keyed by the SQL's column names, beside the SQL that returned them. `FIRMAMENT.md` is the
+plan, and `services/firmament.py` holds the query.
 
 ### How a rejected booking comes back
 
