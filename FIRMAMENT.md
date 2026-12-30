@@ -5,7 +5,12 @@ of a database. This is the whole plan: what the piece is, the decisions already 
 the phases still to do, each with a Definition of Done so that one instance can build a phase and
 another can verify it. The catalogue has landed: `backend/data/firmament.sqlite`, built by
 `scripts/build-firmament-catalogue.py`, whose header carries the schema's reasoning and the query
-plans. Nothing that reads it has landed yet.
+plans. So has the plate, one query and one picture with no controls: `GET /api/firmament/stars`
+(`backend/services/firmament.py`, whose header says why each clause of the default query is there),
+the route in `src/app/firmament/`, whose `plate/` files carry the projection, the colour and the
+point size, and the `fixture` state's recording, `public/firmament-default.json`, written only by
+`npm run build:firmament-fixture` and held to a live response by the backend's tests. The route is
+registered but not yet linked from anywhere; the last phase wires it in.
 
 **Phases are deleted as they land and the rest renumbered from 0**, as `ROADMAP.md` does. The
 reasoning that survives a finished phase moves into the header of the file it describes. So a
@@ -91,6 +96,7 @@ measurement.
   on its own terms: the naked-eye limit under a dark sky, so the plate is the sky a person can see.
   It is also the "nine thousand points" that the Canvas 2D decision was taken for. To reopen it,
   move the ceiling first.
+
 - **Visitors compose queries; they never write them.** The controls produce a `StarQuery`, a
   Pydantic model of whitelisted fields (magnitude range, distance range, spectral classes,
   constellations, a grouping, an ordering, a limit). A service turns it into a SQLAlchemy Core
@@ -131,27 +137,7 @@ measurement.
 
 ## Phases
 
-### 0 — The plate
-
-One query, one picture. No controls yet.
-
-- `GET /api/firmament/stars` returns the default query's rows, by column (`ra`, `dec`, `mag`,
-  `bv`… as parallel arrays) rather than as an array of objects, along with the SQL, the row count
-  and the count of rows with no colour.
-- `/firmament` draws them in the Hammer projection, faint stars first so bright ones sit on top,
-  with the SQL in a `<pre>` beneath and the state line under that.
-- The `fixture` state: `public/firmament-default.json` is the default response, committed and
-  written by a script, never by hand.
-
-**Query practice:** `SELECT` with a projection, `WHERE`, `ORDER BY`, `LIMIT`. Ordering by
-magnitude **descending** is the painter's algorithm, and that is the first time `ORDER BY` decides
-a picture.
-
-**DoD:** the plate renders from the live API and from the fixture, and the state line says which.
-A unit test checks that the projection maps the galactic centre to the middle of the plate and
-both galactic poles to its top and bottom edges. The blackbody colour test passes. axe is clean.
-
-### 1 — The composer
+### 0 — The composer
 
 The visitor changes the question.
 
@@ -174,7 +160,7 @@ The visitor changes the question.
 pass. A `StarQuery` with an unknown field is a 422 on the field that caused it, rendered next to
 that control, as `/booking` does. The ceiling message names its limit.
 
-### 2 — The diagram
+### 1 — The diagram
 
 A second plane: the same rows by colour and true brightness.
 
@@ -194,7 +180,7 @@ between filtering rows (`WHERE`) and filtering groups (`HAVING`).
 printed SQL contains the absolute-magnitude range that did it. The binned counts sum to the plate's
 row count, and a test holds them to it.
 
-### 3 — The constellations
+### 2 — The constellations
 
 Membership as data, and the first window function.
 
@@ -212,7 +198,7 @@ window's result (which `WHERE` cannot do directly, and that is the lesson).
 **DoD:** labels move to a different star when a filter removes the brightest one, and a test pins
 one such case (Orion without its B stars). The ranked list's counts sum to the plate's.
 
-### 4 — The neighbourhood
+### 3 — The neighbourhood
 
 The one recursive query, and the piece's last image.
 
@@ -239,11 +225,14 @@ a join tractable.
 over the same rows. The recursive query finishes inside the ceiling for every _d_ the control
 offers.
 
-### 5 — Wired in
+### 4 — Wired in
 
 - A card in `projects.data.ts`, a frame in `public/projects/` via `npm run frames:capture`, a
   rewrite in `vercel.json`, and the route in `scripts/emit-route-meta.mjs`, so a shared link gets
-  the sky's card and not the home page's.
+  the sky's card and not the home page's. The route is registered in `app.routes.ts` already, as
+  `/switchboard` is, with its path and title written there; they move into `src/route-meta.json`.
+- Check that the Python function's bundle carries `backend/data/firmament.sqlite`. Nothing in
+  `vercel.json` excludes it, but nothing has deployed it yet either.
 - e2e: the route under the network stub in both states, with axe.
 - `CLAUDE.md`: a doc-map row update, and the claims above that are worth a failing build added to
   `check:docs`. The strongest candidates are the `.sqlite` extension, the read-only URI, no stick
