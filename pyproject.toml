@@ -131,8 +131,9 @@ python_version = "3.11"
 # triage/ is the CI-triage agent (triage/docs/). It shares this config and the backend's
 # venv rather than carrying a second toolchain, and it imports from its own root the same way.
 #
-# scripts/ holds one Python file among the .mjs: the build for /firmament's star
-# catalogue (FIRMAMENT.md), which is stdlib-only and held to the same bar.
+# scripts/ holds two Python files among the .mjs, both /firmament's (FIRMAMENT.md):
+# the build for its star catalogue, which is stdlib-only, and the recording of
+# its fixture, which imports the backend's handler. Both are held to the same bar.
 mypy_path = "backend,triage"
 files = ["backend", "api", "triage", "scripts"]
 exclude = "^backend/(venv|alembic/versions)/"
