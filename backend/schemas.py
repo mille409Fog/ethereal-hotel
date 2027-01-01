@@ -123,6 +123,34 @@ class GuestOut(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# /firmament — the star catalogue, as the plate reads it.
+# ---------------------------------------------------------------------------
+
+
+class StarColumns(BaseModel):
+    """The rows a query returned, as parallel arrays, one per selected column.
+
+    Keyed by the column names in the SQL caption (``gal_l``, not ``galL``), so a
+    reader can match the JSON to the ``SELECT`` list printed under the plate.
+    """
+
+    id: list[int]
+    gal_l: list[float]
+    gal_b: list[float]
+    mag: list[float]
+    bv: list[float | None]
+
+
+class StarPlate(BaseModel):
+    """One query's plate: its SQL, its rows by column, and two counts of them."""
+
+    sql: str
+    rowCount: int
+    noColour: int
+    columns: StarColumns
+
+
+# ---------------------------------------------------------------------------
 # /switchboard — request bodies only. Responses are the exact bytes
 # ``services.switchboard`` wrote, because their length is part of the count, so
 # no response model may re-serialise them.
